@@ -92,13 +92,12 @@
     for (let i = 0, n = 0; i < V.length; i += 7 * step, n++) {
       const d = make(), k = SCALE / 127;
       d.signal = true; d.near = 0;
-      if (n % 12) d.a = 0; // most dots only become visible as they gather
+      if (n % 5) d.a = 0; // most dots only become visible as they gather
       d.X = -V[i] * k; // mirrored screen axis, so left and right are anatomically correct
       d.Y = V[i + 1] * k; d.Z = V[i + 2] * k;
       d.nx = -V[i + 3] / 127; d.ny = V[i + 4] / 127; d.nz = V[i + 5] / 127;
       d.b = V[i + 6] / 127;
       d.late = Math.random() * SPREAD;
-      d.early = Math.random() < 0.5; // on arrival these already outline a faint brain, which the rest then fill in
       if (cw > w && Math.random() < FROM_RIGHT) { fromRight(d); d.a = Math.random() < 0.3 ? 0.3 + Math.random() * 0.35 : 0; }
       dots.push(d);
     }
@@ -178,7 +177,6 @@
     const turn = turned(t) + hand.spin;
     const ca = Math.cos(turn), sa = Math.sin(turn), ct = Math.cos(hand.tilt), st = Math.sin(hand.tilt);
     const held = hand.down || performance.now() < hand.until; // stays whole for a while after you let go
-    const opening = t < CYCLE.noise + CYCLE.form ? smooth((t - CYCLE.noise - 2.6) / 1.6) : 0;
     const live = signals(t);
     for (const d of dots) d.act = 0;
     for (const s of live) {
@@ -201,9 +199,7 @@
         const near = held ? 1 : mouse.on ? smooth(1.3 - Math.hypot(mouse.x - tx, mouse.y - ty) / 110) : 0;
         d.near += (near - d.near) * (held ? 0.05 : 0.015); // ease in and out of the pointer's reach
         q = Math.max(smooth((k - d.late) / (1 - SPREAD)), d.near);
-        let faint = 1;
-        if (d.early && opening > q) { faint = 0.6 + 0.4 * smooth(k * 1.3); q = opening; }
-        a += (faint * d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
+        a += (d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
         r += (dotR - r) * q;
         // Activation glows a little through the brain when it is on the far side.
         hot = (1 - Math.exp(-2.3 * d.act)) * q * Math.max(0.22, Math.min(1, facing * 1.3 + 0.1));
