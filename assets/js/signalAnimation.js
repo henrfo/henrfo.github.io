@@ -20,25 +20,48 @@
   const FROM_RIGHT = 0.14; // share of the brain's dots that drift in from behind the text
 
   // Signals from the world: loose strands flow in, weaving around each other, reach a sensory area, and activation spreads from there.
-  // Areas are approximate MNI coordinates (mm); the third value is the delay in seconds after arrival.
+  // Areas are MNI coordinates (mm); the third value is the delay in seconds after arrival. Where each area comes from is listed at NODES.
   const both = (x, y, z) => [[x, y, z], [-x, y, z]];
   const SENSES = [
-    [ // seeing: early visual, motion and object areas, parietal, frontal
-      [both(11, -92, 2), 1, 0], [both(45, -70, 3), 0.85, 1.6], [both(40, -52, -18), 0.7, 2],
-      [both(30, -58, 50), 0.75, 2.2], [both(44, 28, 30), 0.75, 6]],
-    [ // hearing speech: auditory cortex, then left temporal and inferior frontal language areas
-      [both(54, -20, 8), 1, 0], [[[-60, -40, 8]], 0.9, 1.4], [[[-50, 18, 16]], 0.9, 5]],
-    [ // touch: somatosensory, then motor and premotor cortex
-      [both(46, -26, 54), 1, 0], [both(38, -14, 60), 0.8, 1.4], [both(52, 2, 38), 0.6, 3]]
+    [ // seeing: primary visual, motion (MT), ventral visual, superior parietal, middle frontal
+      [both(16, -74, 8), 1, 0], [both(45, -65, 8), 0.85, 1.6], [both(34, -40, -22), 0.7, 2],
+      [both(26, -60, 61), 0.75, 2.2], [both(37, 32, 33), 0.75, 6]],
+    [ // hearing speech: Heschl's gyrus, then left posterior superior temporal and inferior frontal (pars opercularis) language areas
+      [both(46, -18, 9), 1, 0], [[[-54, -39, 16]], 0.9, 1.4], [[[-49, 11, 18]], 0.9, 5]],
+    [ // touch: postcentral (primary somatosensory), Rolandic operculum (secondary somatosensory), then precentral (motor)
+      [both(41, -27, 51), 1, 0], [both(52, -8, 13), 0.8, 1.4], [both(41, -10, 51), 0.6, 3]]
   ];
-  // Paths between those areas, by index: from, to, and the inner point (mm, right side) the path bends through.
+  // Paths between those areas, by index: from, to, and the inner point (mm, right side) the curve bends toward.
   const TRACTS = [
-    [[0, 1, [32, -82, 4]], [0, 2, [28, -74, -10]], [0, 3, [20, -80, 34]], [3, 4, [28, -12, 78]]],
-    [[0, 1, [48, -32, 4]], [1, 2, [32, -36, 84]]], // the second arches like the arcuate fasciculus
-    [[0, 1, [36, -22, 44]], [1, 2, [30, -2, 44]], [0, 0, [0, -22, -6], 3.6]] // the last crosses between the halves (corpus callosum)
+    [[0, 1, [30, -72, 6]], [0, 2, [24, -60, -8]], [0, 3, [20, -68, 34]], [3, 4, [34, -14, 40]]], // the last runs like the superior longitudinal fasciculus
+    [[0, 1, [48, -32, 4]], [1, 2, [38, -34, 38]]], // the second arches like the arcuate fasciculus
+    [[0, 1, [38, -18, 32]], [1, 2, [38, -10, 32]], [0, 0, [0, -22, -6], 3.6]] // the last crosses between the halves, through the corpus callosum
   ];
+  // Areas that keep passing information between them, also between streams (MNI mm, right side; each has a left twin).
+  // Centroids of AAL atlas regions (SPM12 version), except: MT from de Azevedo Neto & Bartels 2021 (J Neurosci);
+  // frontal eye field from Grosbras, Laird & Paus 2005 (Hum Brain Mapp), converted from Talairach; vestibular cortex (OP2)
+  // from Ibitoye et al. 2022 (Cereb Cortex); midbrain roof and vestibular brainstem from the Harvard-Oxford brainstem mask,
+  // its back part at the top and at the pons-medulla junction. Deep ones (*) are not on the surface.
+  const NODES = {
+    V1: [16, -74, 8], MT: [45, -65, 8], VV: [34, -40, -22], SPL: [26, -60, 61], FEF: [36, -11, 52], SC: [5, -37, -10, "*"], // seeing, and moving the eyes
+    A1: [46, -18, 9], STG: [57, -39, 15], IFG: [50, 14, 20], TP: [48, 13, -18], // hearing and language
+    S1: [41, -27, 51], S2: [52, -8, 13], M1: [41, -10, 51], CBM: [18, -44, -19], FLOC: [27, -35, -43], // touch, movement (cerebellum IV-V)
+    VN: [7, -40, -40, "*"], VC: [38, -20, 17], INS: [39, 5, 1], // balance: vestibular nuclei, flocculus (cerebellum X), vestibular cortex
+    PFC: [37, 32, 33], MPFC: [9, 50, 29], OFC: [41, 31, -13], PREC: [10, -57, 42], PHG: [25, -16, -22], CBC: [38, -68, -31] // control and memory (cerebellum Crus I)
+  };
+  const THALAMUS = [13, -19, 7]; // AAL
+  // Long-range pathways: from, to, and how they run: under the surface (default), across the middle (X),
+  // through the thalamus on the same side (T), or through the thalamus on the other side, as the cerebellum connects (C).
+  const PATHS = {
+    seeing: [["V1", "VV"], ["V1", "MT"], ["MT", "SPL"], ["VV", "TP"], ["V1", "OFC"], ["SPL", "FEF"], ["FEF", "SC"], ["V1", "SC"], ["V1", "V1", "X"], ["VV", "PHG"]],
+    hearing: [["A1", "STG"], ["STG", "IFG"], ["STG", "TP"], ["A1", "A1", "X"], ["A1", "PFC"], ["IFG", "IFG", "X"]],
+    touch: [["S1", "M1"], ["S1", "S2"], ["S1", "SPL"], ["M1", "FEF"], ["CBM", "M1", "C"], ["VN", "FLOC"], ["VN", "VC", "T"], ["S1", "S1", "X"], ["M1", "M1", "X"], ["S2", "INS"]],
+    control: [["PFC", "SPL"], ["PFC", "MPFC"], ["MPFC", "PREC"], ["PHG", "PREC"], ["PHG", "MPFC"], ["TP", "OFC"], ["PFC", "PFC", "X"], ["INS", "PFC"], ["CBC", "PFC", "C"], ["PFC", "M1"]]
+  };
+  const CHAT = 0.8, BUSY = 1.6; // packets a second while the brain is whole, and extra per active stream
   const PER_LENGTH = 130; // dots on a path one brain height long
   const CENTER = [0.57, -17.79, 3.85], HEIGHT = 150.45; // template brain, mm
+  const place = m => [-(m[0] - CENTER[0]) / HEIGHT, (m[1] - CENTER[1]) / HEIGHT, (m[2] - CENTER[2]) / HEIGHT];
   // Seconds: first stream after forming starts, spacing, how long one lasts, its slow fade in and out,
   // when the brain starts to respond, how long the response stays up, and a dot's time along the path.
   const FIRST = 9, EVERY = 17, LASTS = 18, FADE = 7, REACT = 5, STAYS = 6, TRAVEL = 13;
@@ -60,12 +83,16 @@
     ex: bell() * 0.55, ey: bell() * 0.5, a: 0.12 + Math.pow(Math.random(), 2) * 0.6, r: 0.5 + Math.random() * 0.6
   }));
   const FROM = Math.random() * TAU; // direction of the first stream; each new one comes from somewhere else
-  let maps, targets, tracts;
+  let maps, targets, tracts, nodes, pulses = [], lastT;
   let w, h, cw, dots, midY, size; // panel width and height, canvas width
-  const mouse = { x: 0, y: 0, on: false };
+  const mouse = { x: 0, y: 0, on: false, calm: false }; // calm: after a click dissolves the brain, the pointer leaves it be
   // Dragging turns the brain by hand: extra rotation, current tilt, and leftover speed after letting go.
   const hand = { down: false, spin: 0, tilt: TILT, vx: 0, vy: 0, x: 0, y: 0, moved: 0, until: 0 };
   const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  // A click on the brain gathers it or dissolves it, then the cycle carries on from there.
+  // shift moves the cycle's clock; streams that began before hushAt fade out from hushReal.
+  const FLIP = 3.5; // seconds
+  const flip = { from: 0, to: 0, at: -1e9, pending: false, shift: 0, hushAt: -1, hushReal: -Infinity };
 
   function layout() {
     const box = panel.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -101,7 +128,6 @@
       if (cw > w && Math.random() < FROM_RIGHT) { fromRight(d); d.a = Math.random() < 0.3 ? 0.3 + Math.random() * 0.35 : 0; }
       dots.push(d);
     }
-    const place = m => [-(m[0] - CENTER[0]) / HEIGHT, (m[1] - CENTER[1]) / HEIGHT, (m[2] - CENTER[2]) / HEIGHT];
     // One continuous wave per sense: points along the cortex from area to area, each with its own time.
     const cortex = dots.filter(d => d.signal);
     const onSurface = c => {
@@ -134,6 +160,17 @@
       return hits;
     });
     targets = SENSES.map(areas => areas[0][0].map(place));
+    // Each node is a spot on the brain's surface, with the dots around it that glow when a packet arrives.
+    nodes = {};
+    for (const [name, m] of Object.entries(NODES)) nodes[name] = [1, -1].map(side => {
+      const at = m[3] ? place([m[0] * side, m[1], m[2]]) : onSurface(place([m[0] * side, m[1], m[2]])), near = [];
+      for (const d of cortex) {
+        const v = Math.exp(-((d.X - at[0]) ** 2 + (d.Y - at[1]) ** 2 + (d.Z - at[2]) ** 2) / (2 * 0.05 ** 2));
+        if (v > 0.06) near.push(d, v);
+      }
+      return { at, near };
+    });
+    pulses = [];
     tracts = TRACTS.map((list, n) => list.flatMap(([a, b, bend, crossing]) => SENSES[n][b][0].map(end => {
       const side = Math.sign(end[0]), begin = SENSES[n][a][0].find(m => Math.sign(m[0]) === (crossing ? -side : side));
       const p0 = place(begin), p1 = place([bend[0] * side, bend[1], bend[2]]), p2 = place(end);
@@ -151,8 +188,11 @@
     if (still) return [];
     const c = t % TOTAL - CYCLE.noise - FIRST, cycle = Math.floor(t / TOTAL), list = [];
     const last = Math.floor((CYCLE.form + CYCLE.hold - FIRST - LASTS) / EVERY);
-    for (let i = Math.max(0, Math.floor(c / EVERY) - 1); i <= Math.min(last, Math.floor(c / EVERY)); i++)
-      list.push({ n: cycle * (last + 1) + i, sense: (cycle * (last + 1) + i) % SENSES.length, age: c - i * EVERY });
+    const hush = 1 - smooth((performance.now() - flip.hushReal) / 1500);
+    for (let i = Math.max(0, Math.floor(c / EVERY) - 1); i <= Math.min(last, Math.floor(c / EVERY)); i++) {
+      const age = c - i * EVERY, fade = t - age < flip.hushAt ? hush : 1;
+      if (fade > 0) list.push({ n: cycle * (last + 1) + i, sense: (cycle * (last + 1) + i) % SENSES.length, age, fade });
+    }
     return list;
   }
 
@@ -160,6 +200,20 @@
   function strength(t) {
     const c = t % TOTAL, a = CYCLE.noise, b = a + CYCLE.form, d = b + CYCLE.hold;
     return c < a ? 0 : c < b ? (c - a) / CYCLE.form : c < d ? 1 : 1 - (c - d) / CYCLE.fade;
+  }
+
+  // How whole the brain is, 0 to 1: the cycle, or a click's gathering or dissolving.
+  function level(t) {
+    const p = (performance.now() - flip.at) / 1000 / FLIP;
+    return p < 1 ? flip.from + (flip.to - flip.from) * smooth(p) : strength(t + flip.shift);
+  }
+  // When a click's change is done, move the cycle's clock to match: just dissolved, or just complete.
+  function settle(t) {
+    if (!flip.pending || performance.now() - flip.at < FLIP * 1000) return;
+    flip.pending = false;
+    const want = flip.to ? CYCLE.noise + CYCLE.form + 3 : 0;
+    flip.shift += (((want - (t + flip.shift) % TOTAL) % TOTAL) + TOTAL) % TOTAL;
+    flip.hushAt = t + flip.shift; flip.hushReal = -Infinity; // streams from before the click are gone
   }
 
   // The slow turn. It starts almost still, near side view, and eases up to full speed as the first brain completes.
@@ -172,12 +226,12 @@
   function render(t) {
     ctx.clearRect(0, 0, cw, h);
     ctx.fillStyle = "rgb(185, 212, 255)";
-    const k = strength(t), dotR = Math.max(0.6, size / 270);
+    const k = level(t), dotR = Math.max(0.6, size / 270);
     // The first brain is complete in side view.
     const turn = turned(t) + hand.spin;
     const ca = Math.cos(turn), sa = Math.sin(turn), ct = Math.cos(hand.tilt), st = Math.sin(hand.tilt);
     const held = hand.down || performance.now() < hand.until; // stays whole for a while after you let go
-    const live = signals(t);
+    const live = signals(t + flip.shift);
     for (const d of dots) d.act = 0;
     for (const s of live) {
       const hits = maps[s.sense];
@@ -185,9 +239,10 @@
         const since = s.age - REACT - hits[i + 2];
         if (since <= 0 || since > RISE + STAYS + FALL) continue;
         // Gentle ripples keep moving along the path while it is active.
-        hits[i].act += hits[i + 1] * response(since) * (0.78 + 0.22 * Math.sin(since * 1.15));
+        hits[i].act += hits[i + 1] * response(since) * (0.78 + 0.22 * Math.sin(since * 1.15)) * s.fade;
       }
     }
+    chatter(t, k, live);
     for (const d of dots) {
       let hot = 0;
       let a = d.a, r = d.r, q = 0, tx = 0, ty = 0;
@@ -196,7 +251,7 @@
         tx = w / 2 + (d.X * sa - d.Y * ca) * size;
         ty = midY - (d.Z * ct - depth * st) * size;
         const facing = (d.nx * ca + d.ny * sa) * ct + d.nz * st;
-        const near = held ? 1 : mouse.on ? smooth(1.3 - Math.hypot(mouse.x - tx, mouse.y - ty) / 110) : 0;
+        const near = held ? 1 : mouse.on && !mouse.calm ? smooth(1.3 - Math.hypot(mouse.x - tx, mouse.y - ty) / 110) : 0;
         d.near += (near - d.near) * (held ? 0.05 : 0.015); // ease in and out of the pointer's reach
         q = Math.max(smooth((k - d.late) / (1 - SPREAD)), d.near);
         a += (d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
@@ -213,11 +268,11 @@
       ctx.fillStyle = WARM[Math.round(hot * 63)];
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
     }
-    ctx.fillStyle = WARM[0];
+    ctx.fillStyle = "rgb(255, 120, 112)"; // the incoming stream is faint red
     for (const s of live) {
       if (s.age < 0 || s.age > LASTS) continue;
       // The whole stream appears and disappears at once, already flowing, so it has no front or tail.
-      const there = smooth(s.age / FADE) * smooth((LASTS - s.age) / FADE);
+      const there = smooth(s.age / FADE) * smooth((LASTS - s.age) / FADE) * s.fade;
       // It heads for the side of the brain that faces the viewer.
       const ends = targets[s.sense].map(([X, Y, Z]) => {
         const depth = X * ca + Y * sa;
@@ -248,8 +303,8 @@
     const formed = smooth(k * 4 - 2.8);
     if (formed > 0) for (const s of live) for (const p of tracts[s.sense]) {
       const age = s.age - REACT, front = (age - p.leaves) / (p.lands - p.leaves); // how far the first dots have come
-      const level = formed * response(age - p.leaves + 1);
-      if (front <= 0 || level < 0.03) continue;
+      const glow = formed * response(age - p.leaves + 1) * s.fade;
+      if (front <= 0 || glow < 0.03) continue;
       for (const d of p.dots) {
         const u = (d.at + t / 7) % 1;
         const here = smooth((front * 1.6 - u) * 1.7); // eases in along the path, without a hard front
@@ -257,11 +312,55 @@
         const b = 1 - u, mid = 4 * u * b, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i] * mid;
         const X = c(0), Y = c(1), Z = c(2), depth = X * ca + Y * sa;
         ctx.fillStyle = WARM[Math.round(38 + 18 * d.a)];
-        ctx.globalAlpha = level * here * d.a * Math.min(1, mid * 1.8) * (depth > 0 ? 1 : 0.6);
+        ctx.globalAlpha = glow * here * d.a * Math.min(1, mid * 1.8) * (depth > 0 ? 1 : 0.6);
         ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR * 1.2, 0, TAU); ctx.fill();
       }
     }
+    // Packets passing between areas.
+    for (const p of pulses) {
+      const front = (t - p.start) / p.dur;
+      for (const d of p.dots) {
+        const u = front - d.du;
+        if (u <= 0 || u >= 1) continue;
+        const b = 1 - u, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i] * Math.sin(u * 9 + d.ph);
+        const X = c(0), Y = c(1), Z = c(2), depth = X * ca + Y * sa;
+        ctx.fillStyle = WARM[Math.round(34 + 20 * d.a)];
+        ctx.globalAlpha = p.level * formed * d.a * smooth(u * 5) * smooth(b * 5) * (depth > 0 ? 1 : 0.55);
+        ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR, 0, TAU); ctx.fill();
+      }
+    }
     ctx.globalAlpha = 1;
+  }
+
+  // Background traffic: small packets of activity travel between areas and light up where they land.
+  // More set off while a stream is arriving, many from the area it reached.
+  function chatter(t, k, live) {
+    const dt = lastT === undefined ? 0 : Math.max(0, Math.min(0.1, t - lastT)); lastT = t;
+    pulses = pulses.filter(p => t < p.start + p.dur + 5);
+    for (const p of pulses) {
+      const since = t - p.start - p.dur * 0.92; // the target answers as the packet arrives
+      if (since <= 0) continue;
+      const glow = 0.5 * p.level * smooth(since / 1.2) * smooth((4.5 - since) / 2.5);
+      for (let i = 0; i < p.near.length; i += 2) p.near[i].act += p.near[i + 1] * glow;
+    }
+    if (still || k < 0.6 || pulses.length > 18) return;
+    const send = (list, level) => {
+      const [a, b, how] = list[Math.floor(Math.random() * list.length)], flipIt = Math.random() < 0.5 && how !== "C";
+      const side = Math.random() < 0.5 ? 0 : 1, other = how === "X" || how === "C" ? 1 - side : side;
+      let from = nodes[a][side], to = nodes[b][other];
+      if (flipIt) [from, to] = [to, from];
+      const p0 = from.at, p2 = to.at, mid = p0.map((v, i) => (v + p2[i]) / 2), long = Math.hypot(...p0.map((v, i) => v - p2[i]));
+      const p1 = how === "X" ? [0, mid[1] * 0.7, 0.1] : how ? place([THALAMUS[0] * (how === "C" ? (other ? -1 : 1) : p0[0] < 0 ? 1 : -1), THALAMUS[1], THALAMUS[2]]) : mid.map(v => v * 0.55);
+      pulses.push({ p0, p1, p2, near: to.near, start: t, dur: 2.4 + long * 4.5, level,
+        dots: Array.from({ length: 14 + Math.round(long * 24) }, () => ({ du: Math.random() * 0.22, j: [bell() * 0.018, bell() * 0.018, bell() * 0.018], ph: Math.random() * TAU, a: 0.25 + Math.random() * 0.6, r: 0.7 + Math.random() * 0.6 })) });
+    };
+    const all = Object.values(PATHS).flat();
+    if (Math.random() < CHAT * dt * smooth((k - 0.6) / 0.3)) send(all, 0.8);
+    for (const s of live) {
+      // While a stream arrives, its own system gets busy, and from there the rest.
+      const busy = response(s.age - REACT - 1) * s.fade;
+      if (busy > 0.05 && Math.random() < BUSY * busy * dt) send(Math.random() < 0.7 ? PATHS[["seeing", "hearing", "touch"][s.sense]] : PATHS.control, 1);
+    }
   }
 
   layout();
@@ -280,7 +379,8 @@
   const clampTilt = v => Math.max(-1.4, Math.min(1.4, v));
   panel.addEventListener("pointerdown", e => {
     if (e.button !== 0 || !overBrain(e)) return;
-    hand.down = true; hand.x = e.clientX; hand.y = e.clientY; hand.vx = hand.vy = 0;
+    hand.was = hand.until;
+    hand.down = true; hand.x = hand.sx = e.clientX; hand.y = hand.sy = e.clientY; hand.vx = hand.vy = 0; hand.at = performance.now();
     panel.setPointerCapture(e.pointerId); panel.style.cursor = "grabbing";
     e.preventDefault();
   });
@@ -292,9 +392,19 @@
     hand.spin += hand.vx; hand.tilt = clampTilt(hand.tilt + hand.vy);
     if (still) render(now());
   });
-  const release = () => {
+  const release = e => {
     if (!hand.down) return;
     hand.down = false; hand.until = performance.now() + 15000; panel.style.cursor = "";
+    if (e.type === "pointerup" && Math.hypot(e.clientX - hand.sx, e.clientY - hand.sy) < 6 && performance.now() - hand.at < 450) {
+      // A click, not a drag: dissolve the brain if it is whole, gather it if not.
+      const t = now(), whole = Math.max(level(t), performance.now() < hand.was ? 1 : 0);
+      flip.from = whole; flip.to = whole > 0.5 ? 0 : 1; flip.at = performance.now(); flip.pending = true;
+      flip.hushAt = t + flip.shift + FLIP + 1; flip.hushReal = performance.now();
+      hand.until = 0; hand.vx = hand.vy = 0;
+      mouse.calm = !flip.to; mouse.cx = e.clientX; mouse.cy = e.clientY;
+      if (still) { flip.at = -1e9; settle(t); render(t); }
+      return;
+    }
     if (still || performance.now() - hand.moved > 80) hand.vx = hand.vy = 0; // held still before letting go
     hand.vx = Math.max(-0.05, Math.min(0.05, hand.vx)); hand.vy = Math.max(-0.015, Math.min(0.015, hand.vy));
   };
@@ -315,8 +425,9 @@
   if (!still) {
     panel.addEventListener("pointermove", e => {
       const b = panel.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; mouse.on = true;
+      if (mouse.calm && Math.hypot(e.clientX - mouse.cx, e.clientY - mouse.cy) > 140) mouse.calm = false;
     });
-    panel.addEventListener("pointerleave", () => { mouse.on = false; });
+    panel.addEventListener("pointerleave", () => { mouse.on = false; mouse.calm = false; });
   }
-  (function loop() { if (!still) glide(); render(now()); if (!still) requestAnimationFrame(loop); })();
+  (function loop() { if (!still) glide(); settle(now()); render(now()); if (!still) requestAnimationFrame(loop); })();
 })();
