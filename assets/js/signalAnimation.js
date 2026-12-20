@@ -42,16 +42,14 @@
   // Seconds: first stream after forming starts, spacing, how long one lasts, its slow fade in and out,
   // when the brain starts to respond, how long the response stays up, and a dot's time along the path.
   const FIRST = 9, EVERY = 17, LASTS = 18, FADE = 7, REACT = 5, STAYS = 6, TRAVEL = 13;
-  const WARM = Array.from({ length: 12 }, (_, i) => { // blue dots shift to amber, then pale yellow
-    const u = i / 11, mix = (a, b, v) => Math.round(a + (b - a) * v);
+  const WARM = Array.from({ length: 64 }, (_, i) => { // blue dots shift to amber, then pale yellow
+    const u = i / 63, mix = (a, b, v) => Math.round(a + (b - a) * v);
     const c = u < 0.6 ? [[185, 212, 255], [255, 150, 60], u / 0.6] : [[255, 150, 60], [255, 226, 150], (u - 0.6) / 0.4];
     return `rgb(${[0, 1, 2].map(j => mix(c[0][j], c[1][j], c[2])).join()})`;
   });
-  // Rises and falls slowly, like a blood-flow response.
-  const response = v => {
-    if (v > 2.4) v = Math.max(2.4, v - STAYS); // stays up while the stream keeps coming
-    return v <= 0 ? 0 : Math.pow(v / 2.4, 2) * Math.exp(2 * (1 - v / 2.4));
-  };
+  // Rises and falls slowly, like a blood-flow response, and stays up while the stream keeps coming.
+  const RISE = 4.5, FALL = 8, SLOW = 1.3; // seconds, and how much to stretch the delays between areas
+  const response = v => smooth(v / RISE) * smooth((RISE + STAYS + FALL - v) / FALL);
   const bell = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
   const STRANDS = Array.from({ length: 7 }, (_, i) => ({ // each wanders in its own rhythm
     side: i / 3 - 1, k1: 4 + Math.random() * 3, k2: 9 + Math.random() * 5, w1: 0.25 + Math.random() * 0.2,
@@ -104,18 +102,37 @@
       dots.push(d);
     }
     const place = m => [-(m[0] - CENTER[0]) / HEIGHT, (m[1] - CENTER[1]) / HEIGHT, (m[2] - CENTER[2]) / HEIGHT];
-    maps = SENSES.map(areas => areas.map(([spots, peak, delay]) => {
-      const hits = [];
-      for (const d of dots) if (d.signal) {
-        let v = 0;
-        for (const m of spots) {
-          const c = place(m), q = ((d.X - c[0]) ** 2 + (d.Y - c[1]) ** 2 + (d.Z - c[2]) ** 2) / (2 * 0.066 ** 2);
-          v = Math.max(v, Math.exp(-q));
-        }
-        if (v > 0.12) hits.push(d, v * peak);
+    // One continuous wave per sense: points along the cortex from area to area, each with its own time.
+    const cortex = dots.filter(d => d.signal);
+    const onSurface = c => {
+      let best, least = Infinity;
+      for (const d of cortex) {
+        const q = (d.X - c[0]) ** 2 + (d.Y - c[1]) ** 2 + (d.Z - c[2]) ** 2;
+        if (q < least) { least = q; best = d; }
       }
-      return { hits, delay };
-    }));
+      return [best.X, best.Y, best.Z];
+    };
+    maps = SENSES.map((areas, n) => {
+      const steps = [];
+      for (const [spots, peak, delay] of areas) for (const m of spots) steps.push([place(m), peak, delay * SLOW]);
+      for (const [a, b, , crossing] of TRACTS[n]) if (!crossing) for (const end of areas[b][0]) {
+        const from = place(areas[a][0].find(m => Math.sign(m[0]) === Math.sign(end[0]))), to = place(end);
+        for (let i = 1; i < 10; i++) {
+          const u = i / 10;
+          steps.push([onSurface(from.map((v, k) => v + (to[k] - v) * u)), 0.55, (areas[a][2] + (areas[b][2] - areas[a][2]) * u) * SLOW]);
+        }
+      }
+      const hits = [];
+      for (const d of cortex) {
+        let top = 0, sum = 0, when = 0;
+        for (const [c, peak, time] of steps) {
+          const v = peak * Math.exp(-((d.X - c[0]) ** 2 + (d.Y - c[1]) ** 2 + (d.Z - c[2]) ** 2) / (2 * 0.07 ** 2));
+          top = Math.max(top, v); sum += v * v; when += v * v * time;
+        }
+        if (top > 0.04) hits.push(d, (top - 0.04) / 0.96, when / sum);
+      }
+      return hits;
+    });
     targets = SENSES.map(areas => areas[0][0].map(place));
     tracts = TRACTS.map((list, n) => list.flatMap(([a, b, bend, crossing]) => SENSES[n][b][0].map(end => {
       const side = Math.sign(end[0]), begin = SENSES[n][a][0].find(m => Math.sign(m[0]) === (crossing ? -side : side));
@@ -123,7 +140,7 @@
       const long = Math.hypot(...p0.map((v, i) => v - p1[i])) + Math.hypot(...p2.map((v, i) => v - p1[i]));
       return {
         p0, p1, p2,
-        leaves: SENSES[n][a][2] + 0.5, lands: (crossing || SENSES[n][b][2]) + 0.5,
+        leaves: SENSES[n][a][2] * SLOW + 1, lands: (crossing || SENSES[n][b][2]) * SLOW + 2,
         dots: Array.from({ length: Math.round(PER_LENGTH * long * Math.min(1, long)) }, () => ({ at: Math.random(), j: [bell() * 0.07, bell() * 0.07, bell() * 0.07], a: 0.2 + Math.random() * 0.6, r: 0.7 + Math.random() * 0.5 }))
       };
     })));
@@ -155,9 +172,14 @@
     const held = hand.down || performance.now() < hand.until; // stays whole for a while after you let go
     const live = signals(t);
     for (const d of dots) d.act = 0;
-    for (const s of live) for (const { hits, delay } of maps[s.sense]) {
-      const v = response(s.age - REACT - delay);
-      if (v > 0.02) for (let i = 0; i < hits.length; i += 2) hits[i].act += hits[i + 1] * v;
+    for (const s of live) {
+      const hits = maps[s.sense];
+      for (let i = 0; i < hits.length; i += 3) {
+        const since = s.age - REACT - hits[i + 2];
+        if (since <= 0 || since > RISE + STAYS + FALL) continue;
+        // Gentle ripples keep moving along the path while it is active.
+        hits[i].act += hits[i + 1] * response(since) * (0.78 + 0.22 * Math.sin(since * 1.15));
+      }
     }
     for (const d of dots) {
       let hot = 0;
@@ -173,15 +195,15 @@
         a += (d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
         r += (dotR - r) * q;
         // Activation glows a little through the brain when it is on the far side.
-        hot = Math.min(1, d.act) * q * Math.max(0.22, Math.min(1, facing * 1.3 + 0.1));
-        a = Math.max(a, hot); r *= 1 + 0.45 * hot;
+        hot = (1 - Math.exp(-2.3 * d.act)) * q * Math.max(0.22, Math.min(1, facing * 1.3 + 0.1));
+        a += (1 - a) * hot; r *= 1 + 0.4 * hot;
       }
       if (a < 0.02) continue;
       let x = d.x + Math.sin(t * d.s + d.p1) * 22, y = d.y + Math.cos(t * d.s * 0.8 + d.p2) * 22;
       x += (tx - x) * q; y += (ty - y) * q;
       a *= 1 - 0.4 * smooth((x - w + 60) / 160); // fainter behind the text
       ctx.globalAlpha = a;
-      ctx.fillStyle = WARM[Math.round(hot * 11)];
+      ctx.fillStyle = WARM[Math.round(hot * 63)];
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
     }
     ctx.fillStyle = WARM[0];
@@ -219,15 +241,15 @@
     const formed = smooth(k * 4 - 2.8);
     if (formed > 0) for (const s of live) for (const p of tracts[s.sense]) {
       const age = s.age - REACT, front = (age - p.leaves) / (p.lands - p.leaves); // how far the first dots have come
-      const level = formed * Math.min(1, response(age - p.leaves + 1.2));
+      const level = formed * response(age - p.leaves + 1);
       if (front <= 0 || level < 0.03) continue;
       for (const d of p.dots) {
-        const u = (d.at + t / 4) % 1;
-        const here = smooth((front * 1.35 - u) * 3); // eases in along the path, without a hard front
+        const u = (d.at + t / 7) % 1;
+        const here = smooth((front * 1.6 - u) * 1.7); // eases in along the path, without a hard front
         if (here < 0.02) continue;
         const b = 1 - u, mid = 4 * u * b, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i] * mid;
         const X = c(0), Y = c(1), Z = c(2), depth = X * ca + Y * sa;
-        ctx.fillStyle = WARM[Math.round(7 + 3 * d.a)];
+        ctx.fillStyle = WARM[Math.round(38 + 18 * d.a)];
         ctx.globalAlpha = level * here * d.a * Math.min(1, mid * 1.8) * (depth > 0 ? 1 : 0.6);
         ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR * 1.2, 0, TAU); ctx.fill();
       }

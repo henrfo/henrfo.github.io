@@ -742,3 +742,8 @@ body::before {
 .work { padding: 1.7rem 0 1.5rem; }
 .work .work-meta { margin-bottom: 0.6rem; }
 .work .work-links { margin-top: 0.6rem; }
+
+/* The name leads back to About */
+.left-content .name-link, .left-content .name-link:hover { color: inherit; }
+.left-content .name-link { transition: opacity 0.25s ease; }
+.left-content .name-link:hover { opacity: 0.8; }
