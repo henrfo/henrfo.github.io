@@ -784,3 +784,13 @@ body::before {
 .cv-year { text-align: left; }
 #tab-cv .cv-list, #tab-cv .cv-list li { margin-left: 0; padding-left: 0; }
 @media screen and (min-width: 601px) { .cv-list li { grid-template-columns: 6.5rem 1fr; column-gap: 2rem; } }
+
+/* About fits on one laptop screen: spacing follows the window height, airy on tall screens, tighter on short ones */
+@media (min-width: 901px) {
+    .right-panel { padding-top: clamp(1.4rem, 3.4vh, 2.5rem); }
+    #tab-home { padding-top: clamp(0.9rem, 2.6vh, 2rem); }
+    #tab-home p { margin-bottom: clamp(0.95rem, 2.6vh, 1.9rem); line-height: 1.62; max-width: 720px; }
+    #tab-home .section-break { margin-top: clamp(1.2rem, 3.2vh, 2.6rem); margin-bottom: clamp(1rem, 2.4vh, 1.9rem); }
+    #tab-home .contact-info p { margin-bottom: clamp(0.45rem, 1.2vh, 1rem); }
+    #tab-home .social-links { margin-top: clamp(0.9rem, 2.4vh, 2rem); }
+}
