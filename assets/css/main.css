@@ -714,18 +714,8 @@ body::before {
 /* Photo, name and brain sit in the middle as one group */
 @media (min-width: 901px) { .left-panel { padding-bottom: min(250px, 27vh); } }
 
-/* Work */
-.work { max-width: 650px; padding: 2.2rem 0 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.work:first-child { border-top: 0; padding-top: 0.3rem; }
-#tab-work .work h2 { margin: 0 0 0.35rem; padding: 0; border: 0; font-family: 'Newsreader', Georgia, serif; font-size: 1.55rem; font-weight: 300; line-height: 1.25; letter-spacing: 0; text-transform: none; color: #ffffff; }
-.work p { margin: 0; line-height: 1.7; }
-.work .work-meta { margin-bottom: 0.9rem; color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; }
-.work .work-links { margin-top: 0.9rem; font-size: 0.92rem; }
-.work-links a { margin-right: 1.4rem; border-bottom: 1px dotted rgba(255, 255, 255, 0.45); }
-
 /* Thesis text in the same weight as the other descriptions */
 .cv-thesis { font-weight: 300; }
-.work:first-child { padding-top: 1.9rem; }
 
 /* CV headings in the same serif as the name */
 #tab-cv h2 { margin-bottom: 0.9rem; padding: 0; border: 0; font-family: 'Newsreader', Georgia, serif; font-size: 1.35rem; font-weight: 300; letter-spacing: 0; text-transform: none; color: #ffffff; }
@@ -738,10 +728,6 @@ body::before {
     #tab-home .social-links i { font-size: 27px; }
 }
 
-/* Work, kept short */
-.work { padding: 1.7rem 0 1.5rem; }
-.work .work-meta { margin-bottom: 0.6rem; }
-.work .work-links { margin-top: 0.6rem; }
 
 /* The name leads back to About */
 .left-content .name-link, .left-content .name-link:hover { color: inherit; }
@@ -783,11 +769,11 @@ body::before {
     .left-panel, .right-panel { position: static; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; overflow: visible; text-align: left; display: block; }
     .left-content { padding: 0 0 4mm; border-bottom: 0.5pt solid #999; }
     body *, .left-panel h1 { color: #111 !important; opacity: 1 !important; }
-    .cv-desc, .cv-desc-block, .cv-thesis, .cv-year, .work-meta { color: #444 !important; }
+    .cv-desc, .cv-desc-block, .cv-thesis, .cv-year { color: #444 !important; }
     .tab-content { animation: none !important; max-width: none !important; }
     #tab-cv h2 { margin: 4.5mm 0 1.5mm; }
     .cv-list { gap: 0.25rem; }
-    .cv-list li, .work { break-inside: avoid; }
+    .cv-list li { break-inside: avoid; }
     h2 { break-after: avoid; }
     .cv-list li:not(:first-child):has(.cv-year:not(:empty)) { margin-top: 0.4rem; }
     .right-panel a { border-bottom: 0.5pt solid #999; }

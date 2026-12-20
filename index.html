@@ -38,16 +38,16 @@
         <!-- Tabs -->
         <div class="panel-tabs">
             <button class="tab-btn active" onclick="showTab('home', this)">About</button>
-            <button class="tab-btn" onclick="showTab('work', this)">Work</button>
             <button class="tab-btn" onclick="showTab('cv', this)">CV</button>
         </div>
 
         <!-- Home -->
         <div id="tab-home" class="tab-content">
             <p><strong>Clinical Psychology Trainee &amp; Researcher in Neuroscience and Machine Learning.</strong></p>
-            <p>I'm particularly interested in vision, perception, memory, and decision-making — in sum, how we experience and process the world around us — and the disruption of these processes by conditions like stroke, dementia, and various mental illnesses.</p>
-            <p>I'm also passionate about improving research methods and scientific practices. Cutting-edge science demands robust methods, and robust methods enable cutting-edge science.</p>
-            <p>Across my studies in Japan, Australia, the US, and Norway, I keep coming back to the same question: how humans, animals, and machines extract signal from the world.</p>
+            <p>I study how biological, artificial and constructed systems – brains, machines, measurement tools, organizations and social structures – take in, process, rework and pass on information, what gets lost along the way, and what can be recovered.</p>
+            <p>Concerning the brain, I'm particularly interested in vision, perception, memory, and decision-making – in sum, how we experience and process the world around us – and the disruption of these processes by conditions like stroke, dementia, and various mental illnesses.</p>
+            <p>Seen in this light, science itself is one of these systems too: data passes from scanner to pipeline to model to paper, and some of it may be lost on the way. Therefore, I'm also passionate about improving research methods and scientific practices, as I believe cutting-edge science demands robust methods, and robust methods enable cutting-edge science.</p>
+            <p>Across my studies in Japan, Australia, the US, and Norway, I keep coming back to these questions.</p>
 
             <div class="section-break"></div>
             <div class="contact-info">
@@ -63,27 +63,6 @@
                 <li><a href="https://www.linkedin.com/in/henrikformoe/" title="LinkedIn"><i class="fab fa-linkedin"></i></a></li>
                 <li><a href="mailto:henrfo@uio.no" title="Email"><i class="fas fa-envelope"></i></a></li>
             </ul>
-        </div>
-
-        <!-- Work -->
-        <div id="tab-work" class="tab-content" style="display:none">
-            <article class="work">
-                <h2>Predicting recovery after stroke</h2>
-                <p class="work-meta">Master's thesis · ENIGMA Stroke Recovery · in progress</p>
-                <p>Building one model to predict across a range of cognitive and motor outcomes, using structural MRI scans and lesion masks.</p>
-            </article>
-            <article class="work">
-                <h2>Reanalysing brain imaging data</h2>
-                <p class="work-meta">Human Brain Mapping · 2025</p>
-                <p>My bachelor thesis work led to a published correction, and I was added as an author on the original paper.</p>
-                <p class="work-links"><a href="https://doi.org/10.1002/hbm.70439">Correction</a><a href="https://doi.org/10.1002/hbm.25284">Original paper</a></p>
-            </article>
-            <article class="work">
-                <h2>Maintaining Open MRI Tools</h2>
-                <p class="work-meta">Open source · 2026</p>
-                <p>A community-driven directory of open-source MRI tools.</p>
-                <p class="work-links"><a href="https://openmritools.com">openmritools.com</a></p>
-            </article>
         </div>
 
         <!-- CV -->
@@ -109,11 +88,11 @@
 
             <h2>Education</h2>
             <ul class="cv-list">
-                <li><span class="cv-year">2022–2027</span><span class="cv-entry">Cand.Psychol. (Clinical Psychology) · University of Oslo<span class="cv-thesis">Thesis: Predicting cognitive and motor outcomes from post-stroke T1 MRI using multi-task learning and conditional SHAP for model explainability. Large-scale stroke cohort (Stroke ENIGMA), collaboration across UiO, UCLA (Prof. Steven Cramer), and USC (Stroke Recovery Working Group).</span></span></li>
+                <li><span class="cv-year">2022–2027</span><span class="cv-entry">Cand.Psychol. (Clinical Psychology) · University of Oslo<span class="cv-thesis">Thesis: building one model to predict across a range of cognitive and motor outcomes after stroke, using structural MRI scans and lesion masks. ENIGMA Stroke Recovery, with UCLA (Prof. Steven Cramer) and USC.</span></span></li>
                 <li><span class="cv-year"></span><span class="cv-entry cv-entry-minor">Clinical practica · General adult psychiatry (current)<span class="cv-desc">Previously: geriatric psychiatry (Oslo University Hospital), municipal outreach services (Uteseksjonen), child &amp; infant psychiatry (Nic Waal Institute)</span></span></li>
                 <li><span class="cv-year">2023–2024</span><span class="cv-entry">Exchange: UCSD (F24) · University of Melbourne (S24) · Akita International University (F23)</span></li>
                 <li><span class="cv-year">2026–2028</span><span class="cv-entry">Bachelor, Informatics · University of Oslo</span></li>
-                <li><span class="cv-year">2025</span><span class="cv-entry">Bachelor, Cognitive Psychology · University of Oslo</span></li>
+                <li><span class="cv-year">2025</span><span class="cv-entry">Bachelor, Cognitive Psychology · University of Oslo<span class="cv-desc">My bachelor thesis work led to a <a href="https://doi.org/10.1002/hbm.70439">published correction</a>, and I was added as an author on the <a href="https://doi.org/10.1002/hbm.25284">original paper</a>.</span></span></li>
                 <li><span class="cv-year">2023</span><span class="cv-entry">Bachelor, Art History &amp; Visual Studies · University of Oslo</span></li>
             </ul>
 
@@ -151,7 +130,7 @@
 
     <script src="assets/js/signalAnimation.js"></script>
     <script>
-        const TABS = ['home', 'work', 'cv'];
+        const TABS = ['home', 'cv'];
         let openTab = 'home';
         function showTab(tab, btn, remember = true) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
@@ -162,7 +141,7 @@
             if (remember && tab !== openTab) history.pushState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
             openTab = tab;
         }
-        // Links ending in #work or #cv open that tab directly; back and forward do the same.
+        // A link ending in #cv opens the CV directly; back and forward do the same.
         function openFromAddress() {
             const at = Math.max(0, TABS.indexOf(location.hash.slice(1)));
             if (TABS[at] !== openTab) showTab(TABS[at], document.querySelectorAll('.tab-btn')[at], false);
