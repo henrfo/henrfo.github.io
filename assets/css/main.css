@@ -619,3 +619,96 @@
     font-size: 0.85rem;
     margin-right: 0.4rem;
 }
+
+/* Name in a serif */
+.left-content h1 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+#bg {
+    opacity: 1;
+}
+
+/* Soft transitions */
+.cv-entry, .cv-desc, .cv-desc-block, .cv-thesis, .cv-year {
+    transition: color 0.25s ease;
+}
+
+.cv-list li:hover .cv-entry { color: #ffffff; }
+.cv-list li:hover .cv-desc,
+.cv-list li:hover .cv-desc-block,
+.cv-list li:hover .cv-thesis,
+.cv-list li:hover .cv-year { color: rgba(255, 255, 255, 0.78); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .tab-content { animation: tab-in 0.45s ease both; }
+    @keyframes tab-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+/* Icon row: lined up with the text, and narrow enough for phones */
+#tab-home .social-links { justify-content: flex-start; gap: 1.5rem; }
+#tab-home .social-links li, #tab-home .social-links a, #tab-home .social-links i { margin: 0; padding: 0; }
+#tab-home .social-links i { font-size: 24px; }
+
+/* Copy email */
+.copy-btn { margin-left: 0.3rem; padding: 0.25rem 0.4rem; background: none; border: 0; color: rgba(255, 255, 255, 0.55); font-size: 0.85rem; cursor: pointer; }
+.copy-btn:hover { color: #ffffff; }
+.copy-note { margin-left: 0.3rem; color: rgba(255, 255, 255, 0.55); font-size: 0.8rem; }
+
+/* Room for the brain when the panel sits on top */
+@media (max-width: 900px) { .left-panel { padding-bottom: 12rem; } }
+
+#tab-home .section-break ~ .section-break { margin-top: 1.9rem; }
+
+/* Contact block centered */
+#tab-home .contact-info { text-align: center; }
+#tab-home .contact-info p { max-width: none; }
+#tab-home .social-links { justify-content: center; }
+.copy-note { position: absolute; }
+
+/* Black background */
+body, .right-panel { background-color: #030305; }
+/* The blue glow fades into the page instead of stopping at an edge */
+.left-panel {
+    background:
+        linear-gradient(to right, transparent 70%, #030305 100%),
+        radial-gradient(ellipse at 15% 85%, rgba(6, 18, 55, 0.45) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 15%, rgba(6, 18, 55, 0.60) 0%, transparent 55%),
+        #030305;
+}
+.copyright { z-index: 2; }
+/* Side by side, the dots may drift across the whole window, behind the text */
+@media (min-width: 901px) {
+    .left-panel { overflow: visible; }
+    .animation-container { pointer-events: none; }
+    .right-panel { position: relative; z-index: 1; }
+}
+@media (max-width: 900px) {
+    .left-panel {
+        background:
+            linear-gradient(to bottom, transparent 75%, #030305 100%),
+            radial-gradient(ellipse at 15% 85%, rgba(6, 18, 55, 0.45) 0%, transparent 50%),
+            radial-gradient(ellipse at 85% 15%, rgba(6, 18, 55, 0.60) 0%, transparent 55%),
+            #030305;
+    }
+}
+.copy-note { margin-top: 0.15rem; }
+.left-content { z-index: 2; }
+
+/* A hint of the same blue in the two right corners; stays put while the CV scrolls */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 50% 60% at 104% 104%, rgba(14, 34, 96, 0.30) 0%, rgba(10, 26, 76, 0.12) 45%, transparent 100%),
+        radial-gradient(ellipse 50% 60% at 104% -4%, rgba(14, 34, 96, 0.30) 0%, rgba(10, 26, 76, 0.12) 45%, transparent 100%);
+    pointer-events: none;
+}
+.right-panel { background-color: transparent; }
+
+/* Room between the email line and the icons */
+#tab-home .social-links { margin-top: 2.5rem; }

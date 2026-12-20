@@ -15,6 +15,7 @@
     <meta property="og:image:alt" content="Portrait of Henrik Formoe">
     <meta name="twitter:card" content="summary">
     <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -48,10 +49,12 @@
             <p>Across my studies in Japan, Australia, the US, and Norway, I keep coming back to the same question: how humans, animals, and machines extract signal from the world.</p>
 
             <div class="section-break"></div>
+            <p>Currently: Master's thesis on predicting recovery after stroke</p>
+            <div class="section-break"></div>
             <div class="contact-info">
                 <p>Feel free to reach out for collaborations or discussions!</p>
                 <p>Location: Oslo, Norway</p>
-                <p>Email: <a href="mailto:henrfo@uio.no">henrfo@uio.no</a></p>
+                <p>Email: <a href="mailto:henrfo@uio.no">henrfo@uio.no</a> <button type="button" class="copy-btn" onclick="copyEmail(this)" aria-label="Copy email address" title="Copy email address"><i class="far fa-copy"></i></button><span class="copy-note" role="status"></span></p>
             </div>
 
             <ul class="social-links">
@@ -125,14 +128,30 @@
         </div>
     </div>
 
-    <script src="assets/js/neuronAnimation.js"></script>
+    <script src="assets/js/signalAnimation.js"></script>
     <script>
         function showTab(tab, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tab).style.display = 'block';
             btn.classList.add('active');
+            history.replaceState(null, '', tab === 'cv' ? '#cv' : location.pathname + location.search);
         }
+        async function copyEmail(btn) {
+            const email = 'henrfo@uio.no', note = btn.nextElementSibling;
+            let ok = true;
+            try { await navigator.clipboard.writeText(email); }
+            catch {
+                const t = document.createElement('textarea');
+                t.value = email; document.body.appendChild(t); t.select();
+                ok = document.execCommand('copy'); t.remove();
+            }
+            note.textContent = ok ? 'Copied' : 'Could not copy';
+            clearTimeout(btn.timer);
+            btn.timer = setTimeout(() => note.textContent = '', 1800);
+        }
+        // A link ending in #cv opens the CV tab directly.
+        if (location.hash === '#cv') showTab('cv', document.querySelectorAll('.tab-btn')[1]);
     </script>
 </body>
 </html>
