@@ -38,6 +38,7 @@
         <!-- Tabs -->
         <div class="panel-tabs">
             <button class="tab-btn active" onclick="showTab('home', this)">About</button>
+            <button class="tab-btn" onclick="showTab('work', this)">Work</button>
             <button class="tab-btn" onclick="showTab('cv', this)">CV</button>
         </div>
 
@@ -48,8 +49,6 @@
             <p>I'm also passionate about improving research methods and scientific practices. Cutting-edge science demands robust methods, and robust methods enable cutting-edge science.</p>
             <p>Across my studies in Japan, Australia, the US, and Norway, I keep coming back to the same question: how humans, animals, and machines extract signal from the world.</p>
 
-            <div class="section-break"></div>
-            <p>Currently: Master's thesis on predicting recovery after stroke</p>
             <div class="section-break"></div>
             <div class="contact-info">
                 <p>Feel free to reach out for collaborations or discussions!</p>
@@ -64,6 +63,27 @@
                 <li><a href="https://www.linkedin.com/in/henrikformoe/" title="LinkedIn"><i class="fab fa-linkedin"></i></a></li>
                 <li><a href="mailto:henrfo@uio.no" title="Email"><i class="fas fa-envelope"></i></a></li>
             </ul>
+        </div>
+
+        <!-- Work -->
+        <div id="tab-work" class="tab-content" style="display:none">
+            <article class="work">
+                <h2>Predicting recovery after stroke</h2>
+                <p class="work-meta">Master's thesis · in progress</p>
+                <p>One model that estimates both cognitive and motor outcomes from a structural MRI scan. It is built to work at new hospitals, using data from a large international collaboration, the ENIGMA Stroke Recovery working group.</p>
+            </article>
+            <article class="work">
+                <h2>Getting the analysis right</h2>
+                <p class="work-meta">Human Brain Mapping · 2025</p>
+                <p>For my bachelor thesis I reanalysed fMRI data from stroke survivors in cognitive training. My reanalysis led to a published correction, and I was added as an author on the original paper.</p>
+                <p class="work-links"><a href="https://doi.org/10.1002/hbm.70439">Correction</a><a href="https://doi.org/10.1002/hbm.25284">Original paper</a></p>
+            </article>
+            <article class="work">
+                <h2>Building things people can use</h2>
+                <p class="work-meta">Open MRI Tools · maintainer</p>
+                <p>A community-driven directory of open-source MRI tools, so researchers can find software that already exists.</p>
+                <p class="work-links"><a href="https://openmritools.com">openmritools.com</a></p>
+            </article>
         </div>
 
         <!-- CV -->
@@ -97,7 +117,7 @@
             <h2>Grants & Awards</h2>
             <ul class="cv-list">
                 <li><span class="cv-year">2026</span><span class="cv-entry">Neurohackademy Travel Award · University of Washington, Seattle</span></li>
-                <li><span class="cv-year"></span><span class="cv-entry">Studentstipend · Norwegian Research Council (NFR)<span class="cv-desc">NOK 50,000 · Research grant for master's thesis in clinical psychology</span></span></li>
+                <li><span class="cv-year"></span><span class="cv-entry">Student Research Grant · Research Council of Norway<span class="cv-desc">NOK 50,000 · For master's thesis in clinical psychology</span></span></li>
                 <li><span class="cv-year">2025</span><span class="cv-entry">Summer Research Fellowship · UiO:Life Science<span class="cv-desc">NOK 50,000 · sEEG &amp; visual memory encoding</span></span></li>
                 <li><span class="cv-year"></span><span class="cv-entry">Best Popular Science Poster (participants' vote) · UiO:Life Science Summer Research Conference</span></li>
             </ul>
@@ -105,14 +125,12 @@
             <h2>Projects</h2>
             <ul class="cv-list">
                 <li><span class="cv-year">2026</span><span class="cv-entry"><a href="https://openmritools.com">Open MRI Tools</a> <span class="cv-role">(maintainer)</span><span class="cv-desc">A community-driven directory of open-source MRI tools</span></span></li>
-                <li><span class="cv-year"></span><span class="cv-entry">Nordic Biomedical Federated Learning Hackathon (NVIDIA) · Rigshospitalet, Copenhagen<span class="cv-desc">Federated meta-analysis of genotype–phenotype association reliability. Paper submitted.</span></span></li>
-                <li><span class="cv-year"></span><span class="cv-entry">Neurohackademy 2026 · University of Washington<span class="cv-desc-block"><strong>PanMVPA group:</strong> reliability analysis of how shared and individual functional-connectivity patterns develop with more scan time in precision fMRI.</span><span class="cv-desc-block"><strong>NeuroQA group:</strong> an open educational resource on neuroimaging quality assurance: supported the team with infrastructure for the website.</span></span></li>
+                <li><span class="cv-year"></span><span class="cv-entry">Nordic Biomedical Federated Learning Hackathon (NVIDIA) · Rigshospitalet, Copenhagen<span class="cv-desc">Federated meta-analysis of genotype–phenotype association reliability. Presented at the event; paper submitted.</span></span></li>
+                <li><span class="cv-year"></span><span class="cv-entry">Neurohackademy 2026 · University of Washington<span class="cv-desc-block"><strong>PanMVPA group:</strong> reliability analysis of how shared and individual functional-connectivity patterns develop with more scan time in precision fMRI.</span><span class="cv-desc-block"><strong>NeuroQA group:</strong> an open educational resource on neuroimaging quality assurance: supported the team with infrastructure for the website.</span><span class="cv-desc-block"><strong>Talks:</strong> both group projects, and a lightning talk on openmritools.com &amp; openimagingtools.com.</span></span></li>
             </ul>
 
             <h2>Science Communication</h2>
             <ul class="cv-list">
-                <li><span class="cv-year">2026</span><span class="cv-entry">Presentation · Nordic Biomedical Federated Learning Hackathon (NVIDIA) · Rigshospitalet, Copenhagen</span></li>
-                <li><span class="cv-year"></span><span class="cv-entry">Talks · Neurohackademy 2026 · University of Washington<span class="cv-desc">PanMVPA and NeuroQA; lightning talk on openmritools.com &amp; openimagingtools.com</span></span></li>
                 <li><span class="cv-year">2025</span><span class="cv-entry">Talk · SAP Next-Gen<span class="cv-desc">Cognition, perception and memory</span></span></li>
                 <li><span class="cv-year"></span><span class="cv-entry">Poster · UiO:Life Science Conference<span class="cv-desc">"Theta signatures of memorable vs forgettable images"</span></span></li>
                 <li><span class="cv-year"></span><span class="cv-entry">Science Stand · Technical Museum Oslo<span class="cv-desc">"How does our memory work?"</span></span></li>
@@ -135,7 +153,7 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tab).style.display = 'block';
             btn.classList.add('active');
-            history.replaceState(null, '', tab === 'cv' ? '#cv' : location.pathname + location.search);
+            history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
         }
         async function copyEmail(btn) {
             const email = 'henrfo@uio.no', note = btn.nextElementSibling;
@@ -150,8 +168,9 @@
             clearTimeout(btn.timer);
             btn.timer = setTimeout(() => note.textContent = '', 1800);
         }
-        // A link ending in #cv opens the CV tab directly.
-        if (location.hash === '#cv') showTab('cv', document.querySelectorAll('.tab-btn')[1]);
+        // Links ending in #work or #cv open that tab directly.
+        const linked = ['home', 'work', 'cv'].indexOf(location.hash.slice(1));
+        if (linked > 0) showTab(location.hash.slice(1), document.querySelectorAll('.tab-btn')[linked]);
     </script>
 </body>
 </html>

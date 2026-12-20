@@ -660,8 +660,6 @@
 /* Room for the brain when the panel sits on top */
 @media (max-width: 900px) { .left-panel { padding-bottom: 12rem; } }
 
-#tab-home .section-break ~ .section-break { margin-top: 1.9rem; }
-
 /* Contact block centered */
 #tab-home .contact-info { text-align: center; }
 #tab-home .contact-info p { max-width: none; }
@@ -712,3 +710,30 @@ body::before {
 
 /* Room between the email line and the icons */
 #tab-home .social-links { margin-top: 2.5rem; }
+
+/* Photo, name and brain sit in the middle as one group */
+@media (min-width: 901px) { .left-panel { padding-bottom: min(250px, 27vh); } }
+
+/* Work */
+.work { max-width: 650px; padding: 2.2rem 0 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.work:first-child { border-top: 0; padding-top: 0.3rem; }
+#tab-work .work h2 { margin: 0 0 0.35rem; padding: 0; border: 0; font-family: 'Newsreader', Georgia, serif; font-size: 1.55rem; font-weight: 300; line-height: 1.25; letter-spacing: 0; text-transform: none; color: #ffffff; }
+.work p { margin: 0; line-height: 1.7; }
+.work .work-meta { margin-bottom: 0.9rem; color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; }
+.work .work-links { margin-top: 0.9rem; font-size: 0.92rem; }
+.work-links a { margin-right: 1.4rem; border-bottom: 1px dotted rgba(255, 255, 255, 0.45); }
+
+/* Thesis text in the same weight as the other descriptions */
+.cv-thesis { font-weight: 300; }
+.work:first-child { padding-top: 1.9rem; }
+
+/* CV headings in the same serif as the name */
+#tab-cv h2 { margin-bottom: 0.9rem; padding: 0; border: 0; font-family: 'Newsreader', Georgia, serif; font-size: 1.35rem; font-weight: 300; letter-spacing: 0; text-transform: none; color: #ffffff; }
+
+/* Bigger icons with more air between them */
+#tab-home .social-links { gap: 2.75rem; }
+#tab-home .social-links i { font-size: 29px; }
+@media (max-width: 600px) {
+    #tab-home .social-links { gap: 1.9rem; }
+    #tab-home .social-links i { font-size: 27px; }
+}
