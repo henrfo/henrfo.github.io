@@ -295,7 +295,7 @@
 
 	 .cv-list li {
 	   grid-template-columns: 3.8rem 1fr;
-	   column-gap: 0.5rem;
+	   column-gap: 1.3rem;
 	   font-size: 0.82rem;
 	 }
 
@@ -363,6 +363,7 @@
 	.fa-graduation-cap,
 	.fa-orcid,
 	.fa-github,
+	.fa-linkedin,
 	.fa-envelope {
 		color: rgba(255, 255, 255, 0.75);
 	}
@@ -420,6 +421,11 @@
 
 /* copyright */
 .copyright {
+    position: absolute;
+    bottom: 1.75rem;
+    left: 0;
+    width: 100%;
+    z-index: 1;
     font-size: 12px;
     opacity: 0.7;
 }
@@ -440,13 +446,17 @@
 }
 
 #tab-home p {
+    margin-bottom: 1.9rem;
+    line-height: 1.7;
+}
+
+#tab-home .contact-info p {
     margin-bottom: 1rem;
-    line-height: 1.65;
 }
 
 #tab-home .section-break {
-    margin-top: 2rem;
-    margin-bottom: 1.2rem;
+    margin-top: 2.6rem;
+    margin-bottom: 1.9rem;
 }
 
 #tab-home .social-links {
@@ -474,7 +484,7 @@
 .tab-btn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.55);
     font-family: 'Inter', sans-serif;
     font-weight: 300;
     font-size: 1rem;
@@ -509,7 +519,7 @@
 .cv-list li {
     display: grid;
     grid-template-columns: 5.5rem 1fr;
-    column-gap: 0.75rem;
+    column-gap: 1.5rem;
     color: rgba(255, 255, 255, 0.82);
     font-size: 0.88rem;
     line-height: 1.35;
@@ -526,7 +536,7 @@
 
 .cv-year {
     text-align: right;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.5);
     font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
     font-weight: 300;
@@ -538,7 +548,7 @@
     position: relative;
 }
 
-.cv-list li:has(.cv-year:empty) .cv-entry::before {
+.cv-list .cv-entry::before {
     content: "•";
     position: absolute;
     left: -0.9rem;
@@ -547,41 +557,42 @@
     line-height: 1.6;
 }
 
-.cv-entry-minor::before {
-    display: none;
+.cv-entry a {
+    border-bottom: 1px dotted rgba(255, 255, 255, 0.45);
 }
 
-.cv-entry a {
-    border-bottom: none;
+.cv-entry a:hover {
+    color: #ffffff;
+    border-bottom-color: rgba(255, 255, 255, 0.9);
 }
 
 .cv-desc {
     display: block;
     margin-top: 0.1rem;
-    color: rgba(255, 255, 255, 0.33);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.83rem;
     font-weight: 300;
 }
 
 .cv-desc strong {
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .cv-thesis {
     display: block;
     margin-top: 0.2rem;
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.82rem;
 }
 
 .cv-entry-minor {
-    color: rgba(255, 255, 255, 0.38);
+    color: rgba(255, 255, 255, 0.65);
     font-weight: 300;
 }
 
 .cv-role {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.55);
     font-weight: 300;
 }
 
@@ -589,7 +600,7 @@
     display: block;
     margin-left: 0;
     margin-top: 0.15rem;
-    color: rgba(255, 255, 255, 0.33);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.83rem;
     font-weight: 300;
 }
@@ -600,7 +611,7 @@
 
 .cv-desc-block strong {
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .cv-status {
