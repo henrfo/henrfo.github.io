@@ -316,16 +316,16 @@
         ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR * 1.2, 0, TAU); ctx.fill();
       }
     }
-    // Packets passing between areas.
+    // A soft wave of light passes along a pathway: its dots stay where they are and brighten as it goes by.
     for (const p of pulses) {
       const front = (t - p.start) / p.dur;
       for (const d of p.dots) {
-        const u = front - d.du;
-        if (u <= 0 || u >= 1) continue;
-        const b = 1 - u, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i] * Math.sin(u * 9 + d.ph);
+        const gap = front - d.u, lit = gap < 0 ? Math.exp(-((gap / 0.08) ** 2)) : Math.exp(-gap / 0.22);
+        if (lit < 0.03) continue;
+        const u = d.u, b = 1 - u, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i];
         const X = c(0), Y = c(1), Z = c(2), depth = X * ca + Y * sa;
-        ctx.fillStyle = WARM[Math.round(34 + 20 * d.a)];
-        ctx.globalAlpha = p.level * formed * d.a * smooth(u * 5) * smooth(b * 5) * (depth > 0 ? 1 : 0.55);
+        ctx.fillStyle = WARM[Math.round(30 + 22 * d.a)];
+        ctx.globalAlpha = 0.85 * lit * p.level * formed * d.a * smooth(u * 6) * smooth(b * 6) * (depth > 0 ? 1 : 0.55);
         ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR, 0, TAU); ctx.fill();
       }
     }
@@ -336,7 +336,7 @@
   // More set off while a stream is arriving, many from the area it reached.
   function chatter(t, k, live) {
     const dt = lastT === undefined ? 0 : Math.max(0, Math.min(0.1, t - lastT)); lastT = t;
-    pulses = pulses.filter(p => t < p.start + p.dur + 5);
+    pulses = pulses.filter(p => t < p.start + p.dur * 1.8 + 5);
     for (const p of pulses) {
       const since = t - p.start - p.dur * 0.92; // the target answers as the packet arrives
       if (since <= 0) continue;
@@ -352,7 +352,7 @@
       const p0 = from.at, p2 = to.at, mid = p0.map((v, i) => (v + p2[i]) / 2), long = Math.hypot(...p0.map((v, i) => v - p2[i]));
       const p1 = how === "X" ? [0, mid[1] * 0.7, 0.1] : how ? place([THALAMUS[0] * (how === "C" ? (other ? -1 : 1) : p0[0] < 0 ? 1 : -1), THALAMUS[1], THALAMUS[2]]) : mid.map(v => v * 0.55);
       pulses.push({ p0, p1, p2, near: to.near, start: t, dur: 2.4 + long * 4.5, level,
-        dots: Array.from({ length: 14 + Math.round(long * 24) }, () => ({ du: Math.random() * 0.22, j: [bell() * 0.018, bell() * 0.018, bell() * 0.018], ph: Math.random() * TAU, a: 0.25 + Math.random() * 0.6, r: 0.7 + Math.random() * 0.6 })) });
+        dots: Array.from({ length: 10 + Math.round(long * 40) }, () => ({ u: Math.random(), j: [bell() * 0.03, bell() * 0.03, bell() * 0.03], a: 0.25 + Math.random() * 0.6, r: 0.6 + Math.random() * 0.5 })) });
     };
     const all = Object.values(PATHS).flat();
     if (Math.random() < CHAT * dt * smooth((k - 0.6) / 0.3)) send(all, 0.8);
