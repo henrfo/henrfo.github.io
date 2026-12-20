@@ -794,3 +794,9 @@ body::before {
     #tab-home .contact-info p { margin-bottom: clamp(0.45rem, 1.2vh, 1rem); }
     #tab-home .social-links { margin-top: clamp(0.9rem, 2.4vh, 2rem); }
 }
+
+/* One column: text, tabs and lines share the same width, so no line reaches past the text */
+@media (min-width: 901px) {
+    .panel-tabs, .tab-content, #tab-cv { max-width: 46rem; }
+    #tab-home p { max-width: none; }
+}
