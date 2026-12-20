@@ -23,9 +23,9 @@
   // Areas are MNI coordinates (mm); the third value is the delay in seconds after arrival. Where each area comes from is listed at NODES.
   const both = (x, y, z) => [[x, y, z], [-x, y, z]];
   const SENSES = [
-    [ // seeing: primary visual, motion (MT), ventral visual, superior parietal, middle frontal
-      [both(16, -74, 8), 1, 0], [both(45, -65, 8), 0.85, 1.6], [both(34, -40, -22), 0.7, 2],
-      [both(26, -60, 61), 0.75, 2.2], [both(37, 32, 33), 0.75, 6]],
+    [ // seeing: primary visual (at the occipital pole, and its inner part along the calcarine), motion (MT), ventral visual, superior parietal, middle frontal
+      [both(16, -96, 1), 1, 0], [both(45, -65, 8), 0.85, 1.6], [both(34, -40, -22), 0.7, 2],
+      [both(26, -60, 61), 0.75, 2.2], [both(37, 32, 33), 0.75, 6], [both(16, -74, 8), 0.8, 0.4]],
     [ // hearing speech: Heschl's gyrus, then left posterior superior temporal and inferior frontal (pars opercularis) language areas
       [both(46, -18, 9), 1, 0], [[[-54, -39, 16]], 0.9, 1.4], [[[-49, 11, 18]], 0.9, 5]],
     [ // touch: postcentral (primary somatosensory), Rolandic operculum (secondary somatosensory), then precentral (motor)
@@ -43,7 +43,7 @@
   // from Ibitoye et al. 2022 (Cereb Cortex); midbrain roof and vestibular brainstem from the Harvard-Oxford brainstem mask,
   // its back part at the top and at the pons-medulla junction. Deep ones (*) are not on the surface.
   const NODES = {
-    V1: [16, -74, 8], MT: [45, -65, 8], VV: [34, -40, -22], SPL: [26, -60, 61], FEF: [36, -11, 52], SC: [5, -37, -10, "*"], // seeing, and moving the eyes
+    V1: [16, -96, 1], MT: [45, -65, 8], VV: [34, -40, -22], SPL: [26, -60, 61], FEF: [36, -11, 52], SC: [5, -37, -10, "*"], // seeing, and moving the eyes
     A1: [46, -18, 9], STG: [57, -39, 15], IFG: [50, 14, 20], TP: [48, 13, -18], // hearing and language
     S1: [41, -27, 51], S2: [52, -8, 13], M1: [41, -10, 51], CBM: [18, -44, -19], FLOC: [27, -35, -43], // touch, movement (cerebellum IV-V)
     VN: [7, -40, -40, "*"], VC: [38, -20, 17], INS: [39, 5, 1], // balance: vestibular nuclei, flocculus (cerebellum X), vestibular cortex
@@ -58,20 +58,20 @@
     touch: [["S1", "M1"], ["S1", "S2"], ["S1", "SPL"], ["M1", "FEF"], ["CBM", "M1", "C"], ["VN", "FLOC"], ["VN", "VC", "T"], ["S1", "S1", "X"], ["M1", "M1", "X"], ["S2", "INS"]],
     control: [["PFC", "SPL"], ["PFC", "MPFC"], ["MPFC", "PREC"], ["PHG", "PREC"], ["PHG", "MPFC"], ["TP", "OFC"], ["PFC", "PFC", "X"], ["INS", "PFC"], ["CBC", "PFC", "C"], ["PFC", "M1"]]
   };
-  const CHAT = 0.8, BUSY = 1.6; // packets a second while the brain is whole, and extra per active stream
+  const CHAT = 0.8, BUSY = 2.6; // packets a second while the brain is whole, and extra per active stream
   const PER_LENGTH = 130; // dots on a path one brain height long
   const CENTER = [0.57, -17.79, 3.85], HEIGHT = 150.45; // template brain, mm
   const place = m => [-(m[0] - CENTER[0]) / HEIGHT, (m[1] - CENTER[1]) / HEIGHT, (m[2] - CENTER[2]) / HEIGHT];
   // Seconds: first stream after forming starts, spacing, how long one lasts, its slow fade in and out,
   // when the brain starts to respond, how long the response stays up, and a dot's time along the path.
-  const FIRST = 9, EVERY = 17, LASTS = 18, FADE = 7, REACT = 5, STAYS = 6, TRAVEL = 13;
+  const FIRST = 9, EVERY = 17, LASTS = 18, FADE = 7, REACT = 2.5, STAYS = 6, TRAVEL = 13;
   const WARM = Array.from({ length: 64 }, (_, i) => { // blue dots shift to amber, then pale yellow
     const u = i / 63, mix = (a, b, v) => Math.round(a + (b - a) * v);
     const c = u < 0.6 ? [[185, 212, 255], [255, 150, 60], u / 0.6] : [[255, 150, 60], [255, 226, 150], (u - 0.6) / 0.4];
     return `rgb(${[0, 1, 2].map(j => mix(c[0][j], c[1][j], c[2])).join()})`;
   });
   // Rises and falls slowly, like a blood-flow response, and stays up while the stream keeps coming.
-  const RISE = 4.5, FALL = 8, SLOW = 1.3; // seconds, and how much to stretch the delays between areas
+  const RISE = 3.5, FALL = 8, SLOW = 1.3; // seconds, and how much to stretch the delays between areas
   const response = v => smooth(v / RISE) * smooth((RISE + STAYS + FALL - v) / FALL);
   const bell = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
   const STRANDS = Array.from({ length: 7 }, (_, i) => ({ // each wanders in its own rhythm
