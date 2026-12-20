@@ -20,7 +20,7 @@
 </head>
 <body>
     <!-- Left Panel -->
-    <div class="left-panel">
+    <header class="left-panel">
         <div class="animation-container">
             <canvas id="bg"></canvas>
         </div>
@@ -30,10 +30,10 @@
             <p>Psychology &amp; Research</p>
         </div>
         <div class="copyright">© HF</div>
-    </div>
+    </header>
 
     <!-- Right Panel -->
-    <div class="right-panel">
+    <main class="right-panel">
 
         <!-- Tabs -->
         <div class="panel-tabs">
@@ -88,6 +88,9 @@
 
         <!-- CV -->
         <div id="tab-cv" class="tab-content" style="display:none">
+            <!-- CV as PDF: add the file as cv/Henrik_Formoe_CV.pdf (a public version, without phone number and references), then remove the comment marks around the next line.
+            <p class="cv-download"><a href="cv/Henrik_Formoe_CV.pdf" download>Download CV (PDF)</a></p>
+            -->
 
             <h2>Research</h2>
             <ul class="cv-list">
@@ -99,9 +102,9 @@
 
             <h2>Publications</h2>
             <ul class="cv-list">
-                <li><span class="cv-year">2026</span><span class="cv-entry"><a href="https://doi.org/10.1007/978-3-032-28826-4_8">Comparing the Hopfield Network and Sparse Distributed Memory Model in Pattern Completion</a><span class="cv-desc">Mihály*, Fitzgerald*, Formoe* &amp; Haug (*equal contribution) · Simula Summer School Student Reports, Springer</span></span></li>
-                <li><span class="cv-year">2025</span><span class="cv-entry"><a href="https://doi.org/10.1002/hbm.70439">Correction to "Reliability, Sensitivity, and Predictive Value of fMRI During Multiple Object Tracking…"</a><span class="cv-desc">Kolskår, …, Formoe, …, Westlye · Human Brain Mapping</span></span></li>
-                <li><span class="cv-year">2021</span><span class="cv-entry"><a href="https://doi.org/10.1002/hbm.25284">Reliability, sensitivity, and predictive value of fMRI during multiple object tracking as a marker of cognitive training gain in combination with tDCS in stroke survivors</a><span class="cv-desc">Kolskår, …, Formoe, …, Westlye · Human Brain Mapping (added as author in 2025 following reanalysis)</span></span></li>
+                <li><span class="cv-year">2026</span><span class="cv-entry"><a href="https://doi.org/10.1007/978-3-032-28826-4_8">Comparing the Hopfield Network and Sparse Distributed Memory Model in Pattern Completion</a><span class="cv-desc">Mihály*, Fitzgerald*, <strong>Formoe*</strong> &amp; Haug (*equal contribution) · Simula Summer School Student Reports, Springer</span></span></li>
+                <li><span class="cv-year">2025</span><span class="cv-entry"><a href="https://doi.org/10.1002/hbm.70439">Correction to "Reliability, Sensitivity, and Predictive Value of fMRI During Multiple Object Tracking…"</a><span class="cv-desc">Kolskår, …, <strong>Formoe</strong>, …, Westlye · Human Brain Mapping</span></span></li>
+                <li><span class="cv-year">2021</span><span class="cv-entry"><a href="https://doi.org/10.1002/hbm.25284">Reliability, sensitivity, and predictive value of fMRI during multiple object tracking as a marker of cognitive training gain in combination with tDCS in stroke survivors</a><span class="cv-desc">Kolskår, …, <strong>Formoe</strong>, …, Westlye · Human Brain Mapping (added as author in 2025 following reanalysis)</span></span></li>
             </ul>
 
             <h2>Education</h2>
@@ -144,17 +147,27 @@
             </ul>
 
         </div>
-    </div>
+    </main>
 
     <script src="assets/js/signalAnimation.js"></script>
     <script>
-        function showTab(tab, btn) {
+        const TABS = ['home', 'work', 'cv'];
+        let openTab = 'home';
+        function showTab(tab, btn, remember = true) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tab).style.display = 'block';
             btn.classList.add('active');
-            history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
+            // Each tab is a step in the browser history, so the back button works.
+            if (remember && tab !== openTab) history.pushState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
+            openTab = tab;
         }
+        // Links ending in #work or #cv open that tab directly; back and forward do the same.
+        function openFromAddress() {
+            const at = Math.max(0, TABS.indexOf(location.hash.slice(1)));
+            if (TABS[at] !== openTab) showTab(TABS[at], document.querySelectorAll('.tab-btn')[at], false);
+        }
+        addEventListener('popstate', openFromAddress);
         async function copyEmail(btn) {
             const email = 'henrfo@uio.no', note = btn.nextElementSibling;
             let ok = true;
@@ -168,9 +181,7 @@
             clearTimeout(btn.timer);
             btn.timer = setTimeout(() => note.textContent = '', 1800);
         }
-        // Links ending in #work or #cv open that tab directly.
-        const linked = ['home', 'work', 'cv'].indexOf(location.hash.slice(1));
-        if (linked > 0) showTab(location.hash.slice(1), document.querySelectorAll('.tab-btn')[linked]);
+        openFromAddress();
     </script>
 </body>
 </html>

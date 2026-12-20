@@ -98,6 +98,7 @@
       d.nx = -V[i + 3] / 127; d.ny = V[i + 4] / 127; d.nz = V[i + 5] / 127;
       d.b = V[i + 6] / 127;
       d.late = Math.random() * SPREAD;
+      d.early = Math.random() < 0.5; // on arrival these already outline a faint brain, which the rest then fill in
       if (cw > w && Math.random() < FROM_RIGHT) { fromRight(d); d.a = Math.random() < 0.3 ? 0.3 + Math.random() * 0.35 : 0; }
       dots.push(d);
     }
@@ -162,14 +163,22 @@
     return c < a ? 0 : c < b ? (c - a) / CYCLE.form : c < d ? 1 : 1 - (c - d) / CYCLE.fade;
   }
 
+  // The slow turn. It starts almost still, near side view, and eases up to full speed as the first brain completes.
+  function turned(t) {
+    const left = CYCLE.noise + CYCLE.form - t, open = CYCLE.form - 3;
+    const seconds = left > 0 ? -open / 4 * (1 - Math.pow(1 - Math.min(1, left / open), 4)) : -left;
+    return seconds / TURN * TAU;
+  }
+
   function render(t) {
     ctx.clearRect(0, 0, cw, h);
     ctx.fillStyle = "rgb(185, 212, 255)";
     const k = strength(t), dotR = Math.max(0.6, size / 270);
     // The first brain is complete in side view.
-    const turn = (t - CYCLE.noise - CYCLE.form) / TURN * TAU + hand.spin;
+    const turn = turned(t) + hand.spin;
     const ca = Math.cos(turn), sa = Math.sin(turn), ct = Math.cos(hand.tilt), st = Math.sin(hand.tilt);
     const held = hand.down || performance.now() < hand.until; // stays whole for a while after you let go
+    const opening = t < CYCLE.noise + CYCLE.form ? smooth((t - CYCLE.noise - 2.6) / 1.6) : 0;
     const live = signals(t);
     for (const d of dots) d.act = 0;
     for (const s of live) {
@@ -192,7 +201,9 @@
         const near = held ? 1 : mouse.on ? smooth(1.3 - Math.hypot(mouse.x - tx, mouse.y - ty) / 110) : 0;
         d.near += (near - d.near) * (held ? 0.05 : 0.015); // ease in and out of the pointer's reach
         q = Math.max(smooth((k - d.late) / (1 - SPREAD)), d.near);
-        a += (d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
+        let faint = 1;
+        if (d.early && opening > q) { faint = 0.6 + 0.4 * smooth(k * 1.3); q = opening; }
+        a += (faint * d.b * Math.max(0, Math.min(1, facing * 1.3 + 0.05)) - a) * q; // the far side stays dark
         r += (dotR - r) * q;
         // Activation glows a little through the brain when it is on the far side.
         hot = (1 - Math.exp(-2.3 * d.act)) * q * Math.max(0.22, Math.min(1, facing * 1.3 + 0.1));
@@ -296,10 +307,10 @@
   // On touch screens sideways drags turn the brain and vertical ones still scroll the page.
   panel.style.touchAction = "pan-y";
 
-  let last = performance.now();
+  let last = performance.now(), lastTurn = turned(now());
   function glide() {
-    const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000), f = dt * 60; last = t;
-    if (hand.down) { hand.spin -= dt / TURN * TAU; return; } // the slow turn waits while you hold it
+    const t = performance.now(), dt = Math.min(0.1, (t - last) / 1000), f = dt * 60, at = turned(now()), step = at - lastTurn; last = t; lastTurn = at;
+    if (hand.down) { hand.spin -= step; return; } // the slow turn waits while you hold it
     hand.spin += hand.vx * f; hand.tilt = clampTilt(hand.tilt + hand.vy * f);
     hand.vx *= Math.pow(0.95, f); hand.vy *= Math.pow(0.95, f);
     hand.tilt += (TILT - hand.tilt) * (1 - Math.pow(0.992, f));
