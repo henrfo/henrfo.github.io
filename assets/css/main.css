@@ -737,3 +737,8 @@ body::before {
     #tab-home .social-links { gap: 1.9rem; }
     #tab-home .social-links i { font-size: 27px; }
 }
+
+/* Work, kept short */
+.work { padding: 1.7rem 0 1.5rem; }
+.work .work-meta { margin-bottom: 0.6rem; }
+.work .work-links { margin-top: 0.6rem; }

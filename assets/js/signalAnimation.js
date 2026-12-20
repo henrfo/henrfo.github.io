@@ -24,13 +24,20 @@
   const both = (x, y, z) => [[x, y, z], [-x, y, z]];
   const SENSES = [
     [ // seeing: early visual, motion and object areas, parietal, frontal
-      [both(11, -92, 2), 1, 0], [both(45, -70, 3), 0.85, 1], [both(40, -52, -18), 0.7, 1.2],
-      [both(30, -58, 50), 0.75, 2], [both(44, 28, 30), 0.65, 3.2]],
+      [both(11, -92, 2), 1, 0], [both(45, -70, 3), 0.85, 1.6], [both(40, -52, -18), 0.7, 2],
+      [both(30, -58, 50), 0.75, 2.2], [both(44, 28, 30), 0.75, 6]],
     [ // hearing speech: auditory cortex, then left temporal and inferior frontal language areas
-      [both(54, -20, 8), 1, 0], [[[-60, -40, 8]], 0.9, 1], [[[-50, 18, 16]], 0.85, 2.4]],
+      [both(54, -20, 8), 1, 0], [[[-60, -40, 8]], 0.9, 1.4], [[[-50, 18, 16]], 0.9, 5]],
     [ // touch: somatosensory, then motor and premotor cortex
-      [both(46, -26, 54), 1, 0], [both(38, -14, 60), 0.8, 1.2], [both(52, 2, 38), 0.6, 2.4]]
+      [both(46, -26, 54), 1, 0], [both(38, -14, 60), 0.8, 1.4], [both(52, 2, 38), 0.6, 3]]
   ];
+  // Paths between those areas, by index: from, to, and the inner point (mm, right side) the path bends through.
+  const TRACTS = [
+    [[0, 1, [32, -82, 4]], [0, 2, [28, -74, -10]], [0, 3, [20, -80, 34]], [3, 4, [28, -12, 78]]],
+    [[0, 1, [48, -32, 4]], [1, 2, [32, -36, 84]]], // the second arches like the arcuate fasciculus
+    [[0, 1, [36, -22, 44]], [1, 2, [30, -2, 44]], [0, 0, [0, -22, -6], 3.6]] // the last crosses between the halves (corpus callosum)
+  ];
+  const PER_LENGTH = 130; // dots on a path one brain height long
   const CENTER = [0.57, -17.79, 3.85], HEIGHT = 150.45; // template brain, mm
   // Seconds: first stream after forming starts, spacing, how long one lasts, its slow fade in and out,
   // when the brain starts to respond, how long the response stays up, and a dot's time along the path.
@@ -55,7 +62,7 @@
     ex: bell() * 0.55, ey: bell() * 0.5, a: 0.12 + Math.pow(Math.random(), 2) * 0.6, r: 0.5 + Math.random() * 0.6
   }));
   const FROM = Math.random() * TAU; // direction of the first stream; each new one comes from somewhere else
-  let maps, targets;
+  let maps, targets, tracts;
   let w, h, cw, dots, midY, size; // panel width and height, canvas width
   const mouse = { x: 0, y: 0, on: false };
   // Dragging turns the brain by hand: extra rotation, current tilt, and leftover speed after letting go.
@@ -102,7 +109,7 @@
       for (const d of dots) if (d.signal) {
         let v = 0;
         for (const m of spots) {
-          const c = place(m), q = ((d.X - c[0]) ** 2 + (d.Y - c[1]) ** 2 + (d.Z - c[2]) ** 2) / (2 * 0.085 ** 2);
+          const c = place(m), q = ((d.X - c[0]) ** 2 + (d.Y - c[1]) ** 2 + (d.Z - c[2]) ** 2) / (2 * 0.066 ** 2);
           v = Math.max(v, Math.exp(-q));
         }
         if (v > 0.12) hits.push(d, v * peak);
@@ -110,6 +117,16 @@
       return { hits, delay };
     }));
     targets = SENSES.map(areas => areas[0][0].map(place));
+    tracts = TRACTS.map((list, n) => list.flatMap(([a, b, bend, crossing]) => SENSES[n][b][0].map(end => {
+      const side = Math.sign(end[0]), begin = SENSES[n][a][0].find(m => Math.sign(m[0]) === (crossing ? -side : side));
+      const p0 = place(begin), p1 = place([bend[0] * side, bend[1], bend[2]]), p2 = place(end);
+      const long = Math.hypot(...p0.map((v, i) => v - p1[i])) + Math.hypot(...p2.map((v, i) => v - p1[i]));
+      return {
+        p0, p1, p2,
+        leaves: SENSES[n][a][2] + 0.5, lands: (crossing || SENSES[n][b][2]) + 0.5,
+        dots: Array.from({ length: Math.round(PER_LENGTH * long * Math.min(1, long)) }, () => ({ at: Math.random(), j: [bell() * 0.07, bell() * 0.07, bell() * 0.07], a: 0.2 + Math.random() * 0.6, r: 0.7 + Math.random() * 0.5 }))
+      };
+    })));
   }
 
   // The signals under way at time t: which sense, and seconds since its points set off.
@@ -196,6 +213,23 @@
         const x = b * b * x0 + 2 * b * u * x1 + u * u * ex - dy / n * off, y = b * b * y0 + 2 * b * u * y1 + u * u * ey + dx / n * off;
         ctx.globalAlpha = there * d.a * smooth(u * 3.2) * smooth(b * 2.1 - 0.1) * (cw > w ? thin : 0.5) * (1 - 0.45 * smooth((x - w + 60) / 160));
         ctx.beginPath(); ctx.arc(x, y, d.r, 0, TAU); ctx.fill();
+      }
+    }
+    // Inside the brain, the activity travels on from area to area.
+    const formed = smooth(k * 4 - 2.8);
+    if (formed > 0) for (const s of live) for (const p of tracts[s.sense]) {
+      const age = s.age - REACT, front = (age - p.leaves) / (p.lands - p.leaves); // how far the first dots have come
+      const level = formed * Math.min(1, response(age - p.leaves + 1.2));
+      if (front <= 0 || level < 0.03) continue;
+      for (const d of p.dots) {
+        const u = (d.at + t / 4) % 1;
+        const here = smooth((front * 1.35 - u) * 3); // eases in along the path, without a hard front
+        if (here < 0.02) continue;
+        const b = 1 - u, mid = 4 * u * b, c = i => b * b * p.p0[i] + 2 * b * u * p.p1[i] + u * u * p.p2[i] + d.j[i] * mid;
+        const X = c(0), Y = c(1), Z = c(2), depth = X * ca + Y * sa;
+        ctx.fillStyle = WARM[Math.round(7 + 3 * d.a)];
+        ctx.globalAlpha = level * here * d.a * Math.min(1, mid * 1.8) * (depth > 0 ? 1 : 0.6);
+        ctx.beginPath(); ctx.arc(w / 2 + (X * sa - Y * ca) * size, midY - (Z * ct - depth * st) * size, d.r * dotR * 1.2, 0, TAU); ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
